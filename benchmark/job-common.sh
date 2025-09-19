@@ -1,0 +1,48 @@
+#!/bin/zsh
+
+
+ITERATIONS=${ITERATIONS:-1}
+FOLDER=${FOLDER:-test}
+
+mkdir -p ${FOLDER}/01
+mkdir -p ${FOLDER}/02
+
+#TASKS=2048
+#while [[ $TASKS -ge 1 ]]
+#do
+#  for i in {1..$ITERATIONS}
+#  do
+#    PINNED=0 ./01MxM.out 2048 2048 2048 $TASKS 2>&1 | tee -a "${FOLDER}/01/NON_PINNED_DIMENSION_2048_FIX_TASKS_${TASKS}.txt"
+#    PINNED=1 ./01MxM.out 2048 2048 2048 $TASKS 2>&1 | tee -a "${FOLDER}/01/PINNED_DIMENSION_2048_FIX_TASKS_${TASKS}.txt"
+#  done
+#  TASKS=$((TASKS/2))
+#done
+
+DIMENSION=2048
+while [[ $DIMENSION -ge 1 ]]
+do
+  for i in {1..$ITERATIONS}
+  do
+    PINNED=0 ./01MxM.out $DIMENSION $DIMENSION $DIMENSION 2048 2>&1 | tee -a "${FOLDER}/01/NON_PINNED_DIMENSION_${DIMENSION}_TASKS_2048_FIX.txt"
+    PINNED=1 ./01MxM.out $DIMENSION $DIMENSION $DIMENSION 2048 2>&1 | tee -a "${FOLDER}/01/PINNED_DIMENSION_${DIMENSION}_TASKS_2048_FIX.txt"
+  done
+  DIMENSION=$((DIMENSION/2))
+done
+
+WIDTH=2048
+LEN=1
+while [[ $WIDTH -ge 1 ]]
+do
+  DIMENSION=2048
+  while [[ $DIMENSION -ge 1 ]]
+  do
+    for i in {1..$ITERATIONS}
+    do
+      #PINNED=0 ./02MxMDepLinear.out $DIMENSION $DIMENSION $DIMENSION $WIDTH $LEN 2>&1 | tee -a "${FOLDER}/02/NON_PINNED_WIDTH_${WIDTH}_LEN_${LEN}_DIMENSION_${DIMENSION}_FIX.txt"
+      PINNED=1 ./02MxMDepLinear.out $DIMENSION $DIMENSION $DIMENSION $WIDTH $LEN 2>&1 | tee -a "${FOLDER}/02/PINNED_WIDTH_${WIDTH}_LEN_${LEN}_DIMENSION_${DIMENSION}_FIX.txt"
+    done
+    DIMENSION=$((DIMENSION/2))
+  done
+  WIDTH=$((WIDTH/2))
+  LEN=$((LEN*2))
+done
